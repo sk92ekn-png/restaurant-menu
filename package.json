@@ -1,0 +1,1 @@
+{"description":"منيو متحرك مع طلبات فورية للمطاعم — بدون أي مكتبات خارجية","engines":{"node":">=18"},"main":"server.js","name":"restaurant-menu-real","scripts":{"start":"node server.js"},"version":"1.0.0"}

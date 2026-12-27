@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مطعم الشام — المنيو</title>
+<style>
+  *{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  body{background:#17100a;color:#f5ead9;min-height:100vh;padding-bottom:110px}
+  header{text-align:center;padding:28px 16px 10px}
+  h1{font-size:34px} h1 span{color:#f0a832}
+  .tag{color:#c9b48f;margin-top:6px;font-size:15px}
+  .cats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:16px}
+  .cat{background:#2a1d11;color:#f5ead9;border:1px solid #4a3520;border-radius:999px;padding:9px 18px;font-size:15px;cursor:pointer}
+  .cat.on{background:#f0a832;color:#17100a;font-weight:700;border-color:#f0a832}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:0 14px;max-width:900px;margin:auto}
+  .dish{background:#241809;border:1px solid #3d2a16;border-radius:18px;padding:16px;animation:rise .5s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .emoji{font-size:52px;text-align:center;animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .badge{display:inline-block;background:#2e7d4f;color:#fff;font-size:12px;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+  .name{font-size:18px;font-weight:700;margin:6px 0 4px}
+  .desc{color:#c9b48f;font-size:13px;line-height:1.6;min-height:42px}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .price{color:#f0a832;font-weight:800;font-size:18px}
+  .add{background:#f0a832;color:#17100a;border:0;width:42px;height:42px;border-radius:50%;font-size:24px;cursor:pointer;font-weight:800}
+  .qty{display:flex;align-items:center;gap:10px}
+  .qty button{width:34px;height:34px;border-radius:50%;border:0;background:#3d2a16;color:#f5ead9;font-size:18px;cursor:pointer}
+  #bar{position:fixed;bottom:0;right:0;left:0;background:#241809;border-top:1px solid #4a3520;padding:12px 16px;display:none}
+  #bar .inner{max-width:900px;margin:auto}
+  .fields{display:flex;gap:8px;margin-bottom:10px}
+  .fields input{flex:1;background:#17100a;border:1px solid #4a3520;color:#f5ead9;border-radius:12px;padding:11px;font-size:15px;min-width:0}
+  #orderBtn{width:100%;background:#2e7d4f;color:#fff;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:800;cursor:pointer}
+  #done{position:fixed;inset:0;background:rgba(10,6,3,.92);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+  #done .card{background:#241809;border:1px solid #4a3520;border-radius:20px;padding:26px;max-width:420px;width:100%;text-align:center}
+  #done h2{color:#7dd79a;margin-bottom:10px}
+  #done .lines{text-align:right;line-height:2;color:#e8dcc4}
+  #done button{margin-top:16px;background:#f0a832;color:#17100a;border:0;border-radius:12px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1 id="title">مطعم <span>الشام</span></h1><div class="tag" id="tag"></div></header>
+<div class="cats" id="cats"></div>
+<div class="grid" id="grid"></div>
+
+<div id="bar"><div class="inner">
+  <div class="fields">
+    <input id="table" inputmode="numeric" placeholder="رقم الطاولة">
+    <input id="note" placeholder="ملاحظة (اختياري)">
+  </div>
+  <button id="orderBtn"></button>
+</div></div>
+
+<div id="done"><div class="card">
+  <h2>✅ وصل طلبك إلى المطعم</h2>
+  <div class="lines" id="doneLines"></div>
+  <button onclick="document.getElementById('done').style.display='none'">رجوع للمنيو</button>
+</div></div>
+
+<script>
+let menu=null, cart={}, activeCat='الكل';
+const fmt=n=>n.toFixed(2).replace('.',',')+' €';
+async function load(){
+  menu=await (await fetch('/api/menu')).json();
+  document.title=menu.restaurantName+' — المنيو';
+  document.getElementById('tag').textContent=menu.tagline;
+  const cats=['الكل',...menu.categories];
+  document.getElementById('cats').innerHTML=cats.map(c=>`<button class="cat ${c===activeCat?'on':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+  render();
+}
+function setCat(c){activeCat=c;load();}
+function render(){
+  const list=menu.dishes.filter(d=>activeCat==='الكل'||d.category===activeCat);
+  document.getElementById('grid').innerHTML=list.map((d,i)=>`
+    <div class="dish" style="animation-delay:${i*60}ms">
+      ${d.badge?`<span class="badge">${d.badge}</span>`:''}
+      <div class="emoji">${d.emoji}</div>
+      <div class="name">${d.name}</div>
+      <div class="desc">${d.desc}</div>
+      <div class="row"><span class="price">${fmt(d.price)}</span>
+      ${cart[d.id]?`<span class="qty"><button onclick="chg('${d.id}',-1)">−</button><b>${cart[d.id]}</b><button onclick="chg('${d.id}',1)">+</button></span>`
+        :`<button class="add" onclick="chg('${d.id}',1)">+</button>`}
+      </div>
+    </div>`).join('');
+  const count=Object.values(cart).reduce((s,q)=>s+q,0);
+  const total=Object.entries(cart).reduce((s,[id,q])=>s+menu.dishes.find(d=>d.id===id).price*q,0);
+  document.getElementById('bar').style.display=count?'block':'none';
+  document.getElementById('orderBtn').textContent=`اطلب الآن (${count}) — ${fmt(total)}`;
+}
+function chg(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];render();}
+document.getElementById('orderBtn').onclick=async()=>{
+  const btn=document.getElementById('orderBtn');btn.disabled=true;btn.textContent='عم يرسل…';
+  try{
+    const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      items:Object.entries(cart).map(([dishId,qty])=>({dishId,qty})),
+      tableNumber:document.getElementById('table').value.trim(),
+      note:document.getElementById('note').value.trim()})});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||'خطأ');
+    document.getElementById('doneLines').innerHTML=
+      data.items.map(i=>`${i.name} × ${i.qty} — ${fmt(i.price*i.qty)}`).join('<br>')+
+      `<br><b>المجموع: ${fmt(data.total)}</b>`+
+      (data.tableNumber?`<br>الطاولة: ${data.tableNumber}`:'')+
+      `<br>رقم الطلب: ${data.orderId}`;
+    document.getElementById('done').style.display='flex';
+    cart={};render();
+  }catch(e){alert('ما وصل الطلب، جرّب مرة ثانية');}
+  btn.disabled=false;render();
+};
+load();
+</script>
+</body>
+</html>
