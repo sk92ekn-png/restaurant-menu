@@ -1,0 +1,19 @@
+name: unzip
+on: push
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o restaurant-menu-real.zip
+          mv restaurant-menu-real/* .
+          rm -rf restaurant-menu-real restaurant-menu-real.zip
+          git config user.name bot
+          git config user.email bot@bot.com
+          git add -A
+          git commit -m unzip || exit 0
+          git push
+          
