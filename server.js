@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const PIN = String(process.env.RESTAURANT_PIN || '1234');
+const PIN = String(process.env.RESTAURANT_PIN || '7392');
 const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
@@ -61,6 +61,11 @@ const server = http.createServer(async (req, res) => {
   // الصفحات
   if (req.method === 'GET' && (p === '/' || p === '/menu')) return sendFile(res, path.join(ROOT, 'public', 'index.html'), 'text/html');
   if (req.method === 'GET' && p === '/restaurant') return sendFile(res, path.join(ROOT, 'public', 'restaurant.html'), 'text/html');
+  if (req.method === 'GET' && p.startsWith('/img/')) {
+    const name = path.basename(p);
+    if (!/^[a-z0-9-]+\.jpg$/.test(name)) { res.writeHead(404); return res.end('Not found'); }
+    return sendFile(res, path.join(ROOT, 'public', 'img', name), 'image/jpeg');
+  }
 
   // API
   if (req.method === 'GET' && p === '/api/menu') return send(res, 200, readMenu());

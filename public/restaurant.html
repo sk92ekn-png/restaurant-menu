@@ -5,57 +5,118 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>طلبات المطعم</title>
 <style>
-  *{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-  body{background:#14100c;color:#f5ead9;min-height:100vh;padding:18px 14px 40px}
-  h1{font-size:26px;text-align:center;margin-bottom:6px}
-  .sub{text-align:center;color:#c9b48f;margin-bottom:16px}
-  #pinBox{max-width:360px;margin:60px auto;background:#241809;border:1px solid #4a3520;border-radius:20px;padding:26px;text-align:center}
-  #pinBox input{width:100%;text-align:center;font-size:26px;letter-spacing:8px;padding:13px;border-radius:12px;border:1px solid #4a3520;background:#17100a;color:#f5ead9;margin:14px 0}
-  .bigbtn{width:100%;background:#2e7d4f;color:#fff;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:800;cursor:pointer}
-  #alert{display:none;background:#b3261e;color:#fff;border-radius:16px;padding:18px;text-align:center;font-size:22px;font-weight:900;margin-bottom:16px;animation:flash .7s steps(2) infinite}
-  @keyframes flash{50%{background:#7d140e}}
-  #alert button{margin-top:12px;background:#fff;color:#b3261e;border:0;border-radius:12px;padding:12px 28px;font-size:17px;font-weight:900;cursor:pointer}
-  .summary{display:flex;gap:10px;max-width:760px;margin:0 auto 16px}
-  .summary div{flex:1;background:#241809;border:1px solid #4a3520;border-radius:16px;padding:14px;text-align:center}
-  .summary b{font-size:24px;color:#f0a832;display:block}
-  .order{max-width:760px;margin:0 auto 12px;background:#241809;border:1px solid #4a3520;border-radius:16px;padding:16px}
-  .order.new{border-color:#b3261e;border-width:2px}
-  .ohead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:800}
-  .status{background:#3d2a16;border-radius:999px;padding:3px 14px;color:#f0a832}
-  .lines{line-height:1.9;color:#e8dcc4;margin:8px 0}
-  .note{color:#f0a832}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .actions button{flex:1;min-width:110px;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;background:#3d2a16;color:#f5ead9}
-  .actions button.go{background:#2e7d4f;color:#fff}
-  .actions button:disabled{opacity:.35}
-  .top{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
-  .top button{background:#3d2a16;color:#f5ead9;border:0;border-radius:999px;padding:10px 20px;font-size:15px;cursor:pointer}
-  @media print{body{background:#fff;color:#000}.top,#alert,.summary,.actions{display:none}.order{border:1px solid #000;background:#fff}.lines{color:#000}}
+  *{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{
+    background:
+      radial-gradient(800px 420px at 85% -80px, rgba(240,168,50,.16), transparent 60%),
+      radial-gradient(650px 400px at 5% 0, rgba(179,71,32,.14), transparent 60%),
+      linear-gradient(180deg,#1a0f06,#0e0804 480px);
+    color:#f7ecd7;min-height:100vh;padding:30px 14px 44px}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .ornament{text-align:center;color:#f0a832;letter-spacing:10px;font-size:14px;animation:rise .7s ease both}
+  h1{text-align:center;font-size:clamp(28px,6vw,38px);font-weight:900;margin-top:6px;
+    background:linear-gradient(100deg,#f7ecd7 20%,#ffc95e 45%,#f0a832 55%,#f7ecd7 80%);
+    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shine 4.5s linear infinite, rise .7s ease both}
+  @keyframes shine{to{background-position:-220% 0}}
+  .rule{width:130px;height:2px;margin:12px auto 0;border-radius:2px;
+    background:linear-gradient(90deg,transparent,#f0a832,transparent)}
+  .sub{text-align:center;color:#cdb894;margin:12px 0 20px;font-size:14.5px;animation:rise .7s .1s ease both}
+
+  /* PIN */
+  #pinBox{max-width:380px;margin:46px auto;background:linear-gradient(165deg,#2d1d0b,#1e1207);
+    border:1px solid rgba(240,168,50,.35);border-radius:24px;padding:32px 26px;text-align:center;
+    box-shadow:0 24px 55px rgba(0,0,0,.55);animation:rise .6s ease both}
+  .lockbadge{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),transparent 45%),linear-gradient(140deg,#ffc95e,#b3541e);
+    box-shadow:0 12px 28px rgba(240,168,50,.4);animation:float 3.4s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .lockbadge svg{width:34px;height:34px}
+  #pinBox .pinlabel{font-size:17px;font-weight:800}
+  #pinBox input{width:100%;text-align:center;font-size:27px;letter-spacing:10px;padding:14px;border-radius:14px;
+    border:1px solid #4a3520;background:rgba(18,11,6,.85);color:#ffc95e;margin:16px 0;outline:none;transition:border-color .2s}
+  #pinBox input:focus{border-color:#f0a832}
+  .bigbtn{width:100%;background:linear-gradient(135deg,#3cb371,#2e7d4f);color:#fff;border:0;border-radius:15px;
+    padding:16px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(46,125,79,.45);
+    transition:transform .15s ease}
+  .bigbtn:active{transform:scale(.985)}
+  #pinErr{color:#ff9d94;margin-top:12px;min-height:20px}
+
+  /* Dashboard */
+  .top{display:flex;gap:9px;justify-content:center;margin-bottom:18px;flex-wrap:wrap;animation:rise .6s ease both}
+  .top button{background:rgba(45,29,11,.8);color:#f7ecd7;border:1px solid rgba(240,168,50,.3);border-radius:999px;
+    padding:11px 20px;font-size:14.5px;font-weight:700;cursor:pointer;transition:all .2s}
+  .top button:active{transform:scale(.96)}
+  #alert{display:none;max-width:780px;margin:0 auto 18px;color:#fff;border-radius:20px;padding:22px 18px;
+    text-align:center;font-size:23px;font-weight:900;line-height:1.6;
+    background:linear-gradient(140deg,#d63a2f,#8c1a12);border:2px solid #ff8a7a;
+    box-shadow:0 18px 42px rgba(179,38,30,.5);animation:flash .7s steps(2) infinite, pop .35s ease both}
+  @keyframes flash{50%{filter:brightness(.72)}}
+  @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+  #alert button{margin-top:14px;background:#fff;color:#b3261e;border:0;border-radius:13px;
+    padding:13px 34px;font-size:17.5px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  .summary{display:flex;gap:11px;max-width:780px;margin:0 auto 18px;animation:rise .6s .08s ease both}
+  .summary div{flex:1;background:linear-gradient(165deg,#2d1d0b,#1e1207);
+    border:1px solid rgba(240,168,50,.22);border-radius:18px;padding:16px 8px;text-align:center;
+    box-shadow:0 12px 26px rgba(0,0,0,.35);color:#cdb894;font-size:13.5px}
+  .summary b{font-size:26px;color:#ffc95e;display:block;margin-bottom:3px}
+  .summary .hot b{color:#ff9d94}
+  .order{max-width:780px;margin:0 auto 13px;background:linear-gradient(165deg,#2d1d0b,#1e1207);
+    border:1px solid rgba(240,168,50,.2);border-radius:19px;padding:18px;
+    box-shadow:0 12px 28px rgba(0,0,0,.35);animation:rise .45s ease both}
+  .order.new{border-color:#e04a3a;border-width:2px;box-shadow:0 0 0 4px rgba(224,74,58,.16),0 14px 30px rgba(0,0,0,.4)}
+  .ohead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px;font-weight:900;font-size:17px}
+  .status{background:rgba(240,168,50,.14);border:1px solid rgba(240,168,50,.45);border-radius:999px;
+    padding:4px 15px;color:#ffc95e;font-size:13.5px}
+  .when{color:#a68f68;font-size:13px;margin-top:4px}
+  .lines{line-height:2;color:#ecdfc6;margin:10px 0;background:rgba(18,11,6,.5);
+    border:1px dashed rgba(240,168,50,.28);border-radius:13px;padding:10px 15px}
+  .note{color:#ffc95e;font-weight:700}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .actions button{flex:1;min-width:120px;border:1px solid rgba(240,168,50,.25);border-radius:13px;padding:13px;
+    font-size:15px;font-weight:800;cursor:pointer;background:rgba(61,42,22,.85);color:#f7ecd7;transition:transform .15s}
+  .actions button:active{transform:scale(.97)}
+  .actions button.go{background:linear-gradient(135deg,#3cb371,#2e7d4f);color:#fff;border:0;
+    box-shadow:0 8px 20px rgba(46,125,79,.4)}
+  .actions button:disabled{opacity:.4}
+  .empty{text-align:center;color:#a68f68;padding:34px 0;font-size:16px}
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .ornament,h1,.rule,.sub,.top,#alert,.summary,.actions{display:none!important}
+    .order{border:1px solid #000;background:#fff;box-shadow:none;color:#000;animation:none}
+    .lines{color:#000;background:#fff;border-color:#999}
+    .status{color:#000;border-color:#000;background:#fff}
+    .when{color:#444}.note{color:#000}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    #alert{animation:none}}
 </style>
 </head>
 <body>
-<h1>🍽️ طلبات المطعم</h1>
+<div class="ornament">✦ ✦ ✦</div>
+<h1>طلبات المطعم</h1>
+<div class="rule"></div>
 <div class="sub">صفحة صاحب المطعم فقط — لا تشارك رابطها مع الزبائن</div>
 
 <div id="pinBox">
-  <div style="font-size:44px">🔒</div>
-  <div>حط رمز المطعم</div>
+  <div class="lockbadge"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15" r="1.8" fill="#b3541e"/></svg></div>
+  <div class="pinlabel">حط رمز المطعم</div>
   <input id="pin" type="password" inputmode="numeric" placeholder="••••">
   <button class="bigbtn" onclick="login()">فتح الطلبات</button>
-  <div id="pinErr" style="color:#ff8a80;margin-top:10px"></div>
+  <div id="pinErr"></div>
 </div>
 
 <div id="dash" style="display:none">
   <div class="top">
-    <button onclick="enableNotif()" id="notifBtn">🔔 فعّل إشعارات الجهاز</button>
-    <button onclick="toggleSound()" id="soundBtn">🔊 الصوت شغال</button>
-    <button onclick="lock()">🔒 قفل</button>
+    <button onclick="enableNotif()" id="notifBtn">فعّل إشعارات الجهاز</button>
+    <button onclick="toggleSound()" id="soundBtn">الصوت شغال</button>
+    <button onclick="lock()">قفل الصفحة</button>
   </div>
   <div id="alert"></div>
   <div class="summary">
     <div><b id="sumCount">0</b>طلبات اليوم</div>
     <div><b id="sumRevenue">0 €</b>مبيعات اليوم</div>
-    <div><b id="sumNew">0</b>طلبات جديدة</div>
+    <div class="hot"><b id="sumNew">0</b>طلبات جديدة</div>
   </div>
   <div id="orders"></div>
 </div>
@@ -80,11 +141,11 @@ function show(){
   refresh();timer=setInterval(refresh,3000);
 }
 function lock(){sessionStorage.removeItem('pin');location.reload();}
-function toggleSound(){sound=!sound;document.getElementById('soundBtn').textContent=sound?'🔊 الصوت شغال':'🔇 الصوت مكتوم';if(!sound)stopBeep();}
+function toggleSound(){sound=!sound;document.getElementById('soundBtn').textContent=sound?'الصوت شغال':'الصوت مكتوم';if(!sound)stopBeep();}
 async function enableNotif(){
   if(!('Notification' in window))return alert('هالجهاز ما بيدعم الإشعارات، التنبيه الوامض والصوت شغالين');
   const p=await Notification.requestPermission();
-  document.getElementById('notifBtn').textContent=p==='granted'?'🔔 الإشعارات مفعّلة':'🔔 الإشعارات مرفوضة';
+  document.getElementById('notifBtn').textContent=p==='granted'?'الإشعارات مفعّلة':'الإشعارات مرفوضة';
 }
 function beep(){
   if(!sound)return;
@@ -119,7 +180,7 @@ async function refresh(){
     if(fresh.length){
       const o=fresh[0];
       alertBox.style.display='block';
-      alertBox.innerHTML=`🚨 طلب جديد! رقم ${o.id}${o.tableNumber?' — طاولة '+o.tableNumber:''} — ${fmt(o.total)}<br><button onclick="ack(${o.id})">شفت الطلب ✔</button>`;
+      alertBox.innerHTML=`طلب جديد! رقم ${o.id}${o.tableNumber?' — طاولة '+o.tableNumber:''} — ${fmt(o.total)}<br><button onclick="ack(${o.id})">شفت الطلب</button>`;
       startBeep();
       if(!firstLoad&&fresh.some(o=>!known.has(o.id))&&'Notification' in window&&Notification.permission==='granted')
         new Notification('طلب جديد!',{body:`طلب رقم ${o.id} — ${fmt(o.total)}`});
@@ -129,15 +190,15 @@ async function refresh(){
       <div class="order ${o.status==='جديد'&&!o.acknowledged?'new':''}" id="order-${o.id}">
         <div class="ohead"><span>طلب رقم ${o.id}${o.tableNumber?' — طاولة '+o.tableNumber:''}</span>
         <span class="status">${o.status}</span></div>
-        <div style="color:#c9b48f;font-size:13px">${new Date(o.createdAt).toLocaleString('ar')}</div>
+        <div class="when">${new Date(o.createdAt).toLocaleString('ar')}</div>
         <div class="lines">${o.items.map(i=>`${i.name} × ${i.qty} — ${fmt(i.price*i.qty)}`).join('<br>')}
         ${o.note?`<br><span class="note">ملاحظة: ${o.note}</span>`:''}
         <br><b>المجموع: ${fmt(o.total)}</b></div>
         <div class="actions">
-          ${NEXT[o.status]?`<button class="go" onclick="setStatus(${o.id},'${NEXT[o.status]}')">${NEXT[o.status]}</button>`:'<button disabled>انتهى ✔</button>'}
-          <button onclick="printTicket(${o.id})">🖨️ طباعة التذكرة</button>
+          ${NEXT[o.status]?`<button class="go" onclick="setStatus(${o.id},'${NEXT[o.status]}')">${NEXT[o.status]}</button>`:'<button disabled>انتهى</button>'}
+          <button onclick="printTicket(${o.id})">طباعة التذكرة</button>
         </div>
-      </div>`).join(''):'<div style="text-align:center;color:#c9b48f">لسا ما في طلبات</div>';
+      </div>`).join(''):'<div class="empty">لسا ما في طلبات</div>';
   }catch(e){/* انقطع الاتصال لحظة، المحاولة الجاية بعد 3 ثواني */}
 }
 if(pin){api('/api/orders').then(show).catch(()=>{});}
