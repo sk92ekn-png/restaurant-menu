@@ -113,19 +113,17 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { date: today, count: todays.length, revenue: Math.round(todays.reduce((s, o) => s + o.total, 0) * 100) / 100 });
   }
 
-  if (req.method === 'POST' && p === '/api/orders/clear') {
-    if (!pinOk(req, res)) return;
-    saveOrders([]);
-    return send(res, 200, { ok: true, orders: [] });
-  }
-
-  const m = p.match(/^\/api\/orders\/(\d+)\/(status|ack)$/);
+  const m = p.match(/^\/api\/orders\/(\d+)\/(status|ack|delete)$/);
   if (req.method === 'POST' && m) {
     if (!pinOk(req, res)) return;
     const body = await readBody(req);
     const orders = readOrders();
     const order = orders.find((o) => o.id === Number(m[1]));
     if (!order) return send(res, 404, { error: 'طلب غير موجود' });
+    if (m[2] === 'delete') {
+      saveOrders(orders.filter((o) => o.id !== order.id));
+      return send(res, 200, { ok: true, deletedId: order.id });
+    }
     if (m[2] === 'ack') order.acknowledged = true;
     else {
       if (!STATUSES.includes(body.status)) return send(res, 400, { error: 'حالة غير صالحة' });
