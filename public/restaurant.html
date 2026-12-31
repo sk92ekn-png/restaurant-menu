@@ -47,6 +47,7 @@
   .top button{background:rgba(45,29,11,.8);color:#f7ecd7;border:1px solid rgba(240,168,50,.3);border-radius:999px;
     padding:11px 20px;font-size:14.5px;font-weight:700;cursor:pointer;transition:all .2s}
   .top button:active{transform:scale(.96)}
+  .top button.danger{background:rgba(120,25,18,.55);color:#ffb3ab;border-color:rgba(255,120,105,.55)}
   #alert{display:none;max-width:780px;margin:0 auto 18px;color:#fff;border-radius:20px;padding:22px 18px;
     text-align:center;font-size:23px;font-weight:900;line-height:1.6;
     background:linear-gradient(140deg,#d63a2f,#8c1a12);border:2px solid #ff8a7a;
@@ -111,6 +112,7 @@
     <button onclick="enableNotif()" id="notifBtn">فعّل إشعارات الجهاز</button>
     <button onclick="toggleSound()" id="soundBtn">الصوت شغال</button>
     <button onclick="lock()">قفل الصفحة</button>
+    <button class="danger" onclick="clearOrders()">مسح كل الطلبات</button>
   </div>
   <div id="alert"></div>
   <div class="summary">
@@ -162,6 +164,11 @@ function beep(){
 }
 function startBeep(){if(beepTimer)return;beep();beepTimer=setInterval(beep,4000);}
 function stopBeep(){clearInterval(beepTimer);beepTimer=null;}
+async function clearOrders(){
+  if(!confirm('متأكد؟ راح تنمسح كل الطلبات'))return;
+  try{await api('/api/orders/clear',{method:'POST',body:'{}'});known=new Set();stopBeep();refresh();}
+  catch(e){alert(e.message);}
+}
 async function ack(id){await api('/api/orders/'+id+'/ack',{method:'POST',body:'{}'});refresh();}
 async function setStatus(id,status){await api('/api/orders/'+id+'/status',{method:'POST',body:JSON.stringify({status})});refresh();}
 function printTicket(id){
